@@ -12426,6 +12426,41 @@
   },
   {
     "hook": {
+      "address": "0x07d8f2dfd121b10de3176deab6a8c0eaa2646acc",
+      "chain": "base",
+      "chainId": 8453,
+      "name": "NARALiquidityHookV5",
+      "description": "Charges a tiered input-side protocol fee on a single registered NARA/USDC pool via beforeSwap and afterSwap return deltas, minting ERC-6909 fee claims to a bound fee vault while checkpointing a capital oracle on swaps and liquidity changes.",
+      "deployer": "0x82fd7b79D4cfd8Fc5B4B9eE57CfD2E2592cE7805",
+      "verifiedSource": true,
+      "auditUrl": ""
+    },
+    "flags": {
+      "beforeInitialize": true,
+      "afterInitialize": false,
+      "beforeAddLiquidity": true,
+      "afterAddLiquidity": false,
+      "beforeRemoveLiquidity": true,
+      "afterRemoveLiquidity": false,
+      "beforeSwap": true,
+      "afterSwap": true,
+      "beforeDonate": false,
+      "afterDonate": false,
+      "beforeSwapReturnsDelta": true,
+      "afterSwapReturnsDelta": true,
+      "afterAddLiquidityReturnsDelta": false,
+      "afterRemoveLiquidityReturnsDelta": false
+    },
+    "properties": {
+      "dynamicFee": false,
+      "upgradeable": false,
+      "requiresCustomSwapData": false,
+      "vanillaSwap": false,
+      "swapAccess": "governance"
+    }
+  },
+  {
+    "hook": {
       "address": "0x0855d12094daade3bc2441b04a09eb57a65fa888",
       "chain": "base",
       "chainId": 8453,
@@ -19321,6 +19356,41 @@
   },
   {
     "hook": {
+      "address": "0x2f7754e19b692c5b7bee4220c90f2c43b17108c4",
+      "chain": "base",
+      "chainId": 8453,
+      "name": "AdaptivePoolPolicyHookV1",
+      "description": "Applies asymmetric directional LP fee overrides (configurable per swap direction) on Uniswap v4 dynamic-fee pools, enforces configurable minimum and maximum sqrtPrice bounds in afterSwap (reverting out-of-bounds swaps), and optionally charges an additional hook fee on each swap. Liquidity provision is gated to an owner-managed allowlist when public access is disabled.",
+      "deployer": "0x5EDb4d89D89E5d04B82930ed1562392AAe759615",
+      "verifiedSource": true,
+      "auditUrl": ""
+    },
+    "flags": {
+      "beforeInitialize": false,
+      "afterInitialize": false,
+      "beforeAddLiquidity": true,
+      "afterAddLiquidity": false,
+      "beforeRemoveLiquidity": false,
+      "afterRemoveLiquidity": false,
+      "beforeSwap": true,
+      "afterSwap": true,
+      "beforeDonate": false,
+      "afterDonate": false,
+      "beforeSwapReturnsDelta": false,
+      "afterSwapReturnsDelta": true,
+      "afterAddLiquidityReturnsDelta": false,
+      "afterRemoveLiquidityReturnsDelta": false
+    },
+    "properties": {
+      "dynamicFee": true,
+      "upgradeable": false,
+      "requiresCustomSwapData": false,
+      "vanillaSwap": false,
+      "swapAccess": "none"
+    }
+  },
+  {
+    "hook": {
       "address": "0x2f9354bbb0edef5c2a5c4b78d0c59d73412a28cc",
       "chain": "base",
       "chainId": 8453,
@@ -21496,6 +21566,41 @@
       "chainId": 8453,
       "name": "PhiEthHooks",
       "description": "Implements a 1:1 ETH/phiEth custom swap curve via beforeSwap with delta returns, converting between ETH and phiEth using deposit/withdraw and settling through the PoolManager. Direct liquidity addition to the pool is blocked.",
+      "deployer": "",
+      "verifiedSource": true,
+      "auditUrl": ""
+    },
+    "flags": {
+      "beforeInitialize": true,
+      "afterInitialize": false,
+      "beforeAddLiquidity": true,
+      "afterAddLiquidity": false,
+      "beforeRemoveLiquidity": false,
+      "afterRemoveLiquidity": false,
+      "beforeSwap": true,
+      "afterSwap": false,
+      "beforeDonate": false,
+      "afterDonate": false,
+      "beforeSwapReturnsDelta": true,
+      "afterSwapReturnsDelta": false,
+      "afterAddLiquidityReturnsDelta": false,
+      "afterRemoveLiquidityReturnsDelta": false
+    },
+    "properties": {
+      "dynamicFee": false,
+      "upgradeable": false,
+      "requiresCustomSwapData": false,
+      "vanillaSwap": false,
+      "swapAccess": "none"
+    }
+  },
+  {
+    "hook": {
+      "address": "0x3d6389e9f02afe379763b83ab619585c83582888",
+      "chain": "base",
+      "chainId": 8453,
+      "name": "AeroSlipstreamAggregator v1.1",
+      "description": "Aggregator hook that fills Uniswap v4 swaps from Aerodrome Slipstream concentrated liquidity pools (tokenized equities vs USDC), returning a BeforeSwapDelta so the v4 pool itself holds no liquidity. Liquidity provision on the v4 pool is disabled, the hook is immutable and ownerless, and a protocol fee capped by a constant is taken on each swap.",
       "deployer": "",
       "verifiedSource": true,
       "auditUrl": ""
@@ -38241,6 +38346,41 @@
       "afterDonate": false,
       "beforeSwapReturnsDelta": true,
       "afterSwapReturnsDelta": true,
+      "afterAddLiquidityReturnsDelta": false,
+      "afterRemoveLiquidityReturnsDelta": false
+    },
+    "properties": {
+      "dynamicFee": false,
+      "upgradeable": false,
+      "requiresCustomSwapData": false,
+      "vanillaSwap": false,
+      "swapAccess": "none"
+    }
+  },
+  {
+    "hook": {
+      "address": "0xa2f810c4ca8adadae2d383ddcb6c95a8d1fa2888",
+      "chain": "base",
+      "chainId": 8453,
+      "name": "Algebra Aggregator Hook",
+      "description": "Aggregator hook that routes all Uniswap v4 swaps to external Algebra DEX liquidity. The v4 pool holds no liquidity; beforeSwap executes the trade on the registered Algebra pool and returns a delta. Supports Uniswap protocol fees; liquidity addition is blocked. The owner registers DEX sources and pools via addSource and beforeInitialize.",
+      "deployer": "0x093761B97f7782420077Dd881EC7Ac518D0c6814",
+      "verifiedSource": true,
+      "auditUrl": ""
+    },
+    "flags": {
+      "beforeInitialize": true,
+      "afterInitialize": false,
+      "beforeAddLiquidity": true,
+      "afterAddLiquidity": false,
+      "beforeRemoveLiquidity": false,
+      "afterRemoveLiquidity": false,
+      "beforeSwap": true,
+      "afterSwap": false,
+      "beforeDonate": false,
+      "afterDonate": false,
+      "beforeSwapReturnsDelta": true,
+      "afterSwapReturnsDelta": false,
       "afterAddLiquidityReturnsDelta": false,
       "afterRemoveLiquidityReturnsDelta": false
     },
@@ -55474,6 +55614,41 @@
   },
   {
     "hook": {
+      "address": "0x37cd72fabf04d02879392b1293da26ab548d2888",
+      "chain": "bnb",
+      "chainId": 56,
+      "name": "PancakeV3Aggregator (bstocks)",
+      "description": "Aggregator hook that fills Uniswap v4 swaps from PancakeSwap V3 pools of tokenized equities (NVDAB, TSLAB, QQQB, SPYB, AAPLB and others), returning a BeforeSwapDelta so the v4 pool itself holds no liquidity. Liquidity provision on the v4 pool is disabled, the hook is immutable and ownerless, and a protocol fee capped by a constant is taken on each swap.",
+      "deployer": "",
+      "verifiedSource": true,
+      "auditUrl": ""
+    },
+    "flags": {
+      "beforeInitialize": true,
+      "afterInitialize": false,
+      "beforeAddLiquidity": true,
+      "afterAddLiquidity": false,
+      "beforeRemoveLiquidity": false,
+      "afterRemoveLiquidity": false,
+      "beforeSwap": true,
+      "afterSwap": false,
+      "beforeDonate": false,
+      "afterDonate": false,
+      "beforeSwapReturnsDelta": true,
+      "afterSwapReturnsDelta": false,
+      "afterAddLiquidityReturnsDelta": false,
+      "afterRemoveLiquidityReturnsDelta": false
+    },
+    "properties": {
+      "dynamicFee": false,
+      "upgradeable": false,
+      "requiresCustomSwapData": false,
+      "vanillaSwap": false,
+      "swapAccess": "none"
+    }
+  },
+  {
+    "hook": {
       "address": "0x38358b924cb329dc428650f91309dfbddf974080",
       "chain": "bnb",
       "chainId": 56,
@@ -59534,6 +59709,41 @@
   },
   {
     "hook": {
+      "address": "0xa2f810c4ca8adadae2d383ddcb6c95a8d1fa2888",
+      "chain": "bnb",
+      "chainId": 56,
+      "name": "AlgebraIntegralAggregator",
+      "description": "Aggregator hook that routes Uniswap v4 swaps to external Algebra Integral DEX pools registered by the owner. The v4 pool holds no liquidity; `beforeSwap` executes the trade on the bound Algebra pool and returns a full delta, consuming the entire swap. Supports Uniswap v4 protocol fees; the owner can register additional Algebra sources (factory + deployer pairs) and pools.",
+      "deployer": "0x093761B97f7782420077Dd881EC7Ac518D0c6814",
+      "verifiedSource": true,
+      "auditUrl": ""
+    },
+    "flags": {
+      "beforeInitialize": true,
+      "afterInitialize": false,
+      "beforeAddLiquidity": true,
+      "afterAddLiquidity": false,
+      "beforeRemoveLiquidity": false,
+      "afterRemoveLiquidity": false,
+      "beforeSwap": true,
+      "afterSwap": false,
+      "beforeDonate": false,
+      "afterDonate": false,
+      "beforeSwapReturnsDelta": true,
+      "afterSwapReturnsDelta": false,
+      "afterAddLiquidityReturnsDelta": false,
+      "afterRemoveLiquidityReturnsDelta": false
+    },
+    "properties": {
+      "dynamicFee": false,
+      "upgradeable": false,
+      "requiresCustomSwapData": false,
+      "vanillaSwap": false,
+      "swapAccess": "none"
+    }
+  },
+  {
+    "hook": {
       "address": "0xa4e6f5500e88691fdcb289aa0e99067481434880",
       "chain": "bnb",
       "chainId": 56,
@@ -60331,6 +60541,41 @@
     },
     "properties": {
       "dynamicFee": true,
+      "upgradeable": false,
+      "requiresCustomSwapData": false,
+      "vanillaSwap": false,
+      "swapAccess": "none"
+    }
+  },
+  {
+    "hook": {
+      "address": "0xb807c6b295a8d548f49419a75292218f4e8a2888",
+      "chain": "bnb",
+      "chainId": 56,
+      "name": "PancakeV3Aggregator (W3)",
+      "description": "Aggregator hook that fills Uniswap v4 swaps from PancakeSwap V3 pools (ARIA, ON, DGAI, IDOL, AIOT, BLESS and majors), returning a BeforeSwapDelta so the v4 pool itself holds no liquidity. Liquidity provision on the v4 pool is disabled, the hook is immutable and ownerless, and a protocol fee capped by a constant is taken on each swap.",
+      "deployer": "",
+      "verifiedSource": true,
+      "auditUrl": ""
+    },
+    "flags": {
+      "beforeInitialize": true,
+      "afterInitialize": false,
+      "beforeAddLiquidity": true,
+      "afterAddLiquidity": false,
+      "beforeRemoveLiquidity": false,
+      "afterRemoveLiquidity": false,
+      "beforeSwap": true,
+      "afterSwap": false,
+      "beforeDonate": false,
+      "afterDonate": false,
+      "beforeSwapReturnsDelta": true,
+      "afterSwapReturnsDelta": false,
+      "afterAddLiquidityReturnsDelta": false,
+      "afterRemoveLiquidityReturnsDelta": false
+    },
+    "properties": {
+      "dynamicFee": false,
       "upgradeable": false,
       "requiresCustomSwapData": false,
       "vanillaSwap": false,
@@ -67568,6 +67813,41 @@
       "beforeSwap": true,
       "afterSwap": false,
       "beforeDonate": true,
+      "afterDonate": false,
+      "beforeSwapReturnsDelta": true,
+      "afterSwapReturnsDelta": false,
+      "afterAddLiquidityReturnsDelta": false,
+      "afterRemoveLiquidityReturnsDelta": false
+    },
+    "properties": {
+      "dynamicFee": false,
+      "upgradeable": false,
+      "requiresCustomSwapData": false,
+      "vanillaSwap": false,
+      "swapAccess": "none"
+    }
+  },
+  {
+    "hook": {
+      "address": "0x1a0156236e898a1efa7625c72b0f1e2d150b2888",
+      "chain": "ethereum",
+      "chainId": 1,
+      "name": "CurveStableNGAggregator",
+      "description": "Aggregator hook that fills Uniswap v4 swaps from Curve StableSwap-NG plain pools (stablecoins, ETH and BTC pairs), returning a BeforeSwapDelta so the v4 pool itself holds no liquidity. Exact-output swaps revert with ExactOutputNotSupported. Liquidity provision on the v4 pool is disabled, the hook is immutable and ownerless, and a protocol fee capped by a constant is taken on each swap.",
+      "deployer": "",
+      "verifiedSource": true,
+      "auditUrl": ""
+    },
+    "flags": {
+      "beforeInitialize": true,
+      "afterInitialize": false,
+      "beforeAddLiquidity": true,
+      "afterAddLiquidity": false,
+      "beforeRemoveLiquidity": false,
+      "afterRemoveLiquidity": false,
+      "beforeSwap": true,
+      "afterSwap": false,
+      "beforeDonate": false,
       "afterDonate": false,
       "beforeSwapReturnsDelta": true,
       "afterSwapReturnsDelta": false,
@@ -104019,6 +104299,41 @@
   },
   {
     "hook": {
+      "address": "0x064cf10a93fc2bcfa992819a9140c4db0a22afc4",
+      "chain": "ink",
+      "chainId": 57073,
+      "name": "NFTXV4Hook",
+      "description": "NFTX collection token AMM hook that sets dynamic LP fees per pool via a configurable fee policy, records price oracle observations on each swap, and charges an additional AMM fee from the unspecified swap leg via afterSwap balance delta.",
+      "deployer": "0xB8A70b4d1547bf6193bd67A73F4F98ea9FD0A973",
+      "verifiedSource": true,
+      "auditUrl": ""
+    },
+    "flags": {
+      "beforeInitialize": true,
+      "afterInitialize": false,
+      "beforeAddLiquidity": true,
+      "afterAddLiquidity": true,
+      "beforeRemoveLiquidity": true,
+      "afterRemoveLiquidity": true,
+      "beforeSwap": true,
+      "afterSwap": true,
+      "beforeDonate": false,
+      "afterDonate": false,
+      "beforeSwapReturnsDelta": false,
+      "afterSwapReturnsDelta": true,
+      "afterAddLiquidityReturnsDelta": false,
+      "afterRemoveLiquidityReturnsDelta": false
+    },
+    "properties": {
+      "dynamicFee": true,
+      "upgradeable": false,
+      "requiresCustomSwapData": false,
+      "vanillaSwap": false,
+      "swapAccess": "governance"
+    }
+  },
+  {
+    "hook": {
       "address": "0x067a168da351d40e086b974f16f94cb0f3df00c4",
       "chain": "ink",
       "chainId": 57073,
@@ -105345,6 +105660,41 @@
       "requiresCustomSwapData": false,
       "vanillaSwap": false,
       "swapAccess": "allowlist"
+    }
+  },
+  {
+    "hook": {
+      "address": "0xc1595f4277c94fa15c397ecad787fc0072862fc4",
+      "chain": "ink",
+      "chainId": 57073,
+      "name": "NFTXHook",
+      "description": "A Uniswap v4 hook for the NFTX protocol that manages NFT collection liquidity pools with dynamic LP fee pricing, an oracle recording observations before each swap, and an optional AMM fee taken from the unspecified swap leg via afterSwapReturnsDelta.",
+      "deployer": "",
+      "verifiedSource": true,
+      "auditUrl": ""
+    },
+    "flags": {
+      "beforeInitialize": true,
+      "afterInitialize": false,
+      "beforeAddLiquidity": true,
+      "afterAddLiquidity": true,
+      "beforeRemoveLiquidity": true,
+      "afterRemoveLiquidity": true,
+      "beforeSwap": true,
+      "afterSwap": true,
+      "beforeDonate": false,
+      "afterDonate": false,
+      "beforeSwapReturnsDelta": false,
+      "afterSwapReturnsDelta": true,
+      "afterAddLiquidityReturnsDelta": false,
+      "afterRemoveLiquidityReturnsDelta": false
+    },
+    "properties": {
+      "dynamicFee": true,
+      "upgradeable": false,
+      "requiresCustomSwapData": false,
+      "vanillaSwap": false,
+      "swapAccess": "none"
     }
   },
   {
@@ -109886,6 +110236,41 @@
       "afterDonate": false,
       "beforeSwapReturnsDelta": true,
       "afterSwapReturnsDelta": true,
+      "afterAddLiquidityReturnsDelta": false,
+      "afterRemoveLiquidityReturnsDelta": false
+    },
+    "properties": {
+      "dynamicFee": false,
+      "upgradeable": false,
+      "requiresCustomSwapData": false,
+      "vanillaSwap": false,
+      "swapAccess": "none"
+    }
+  },
+  {
+    "hook": {
+      "address": "0xa2f810c4ca8adadae2d383ddcb6c95a8d1fa2888",
+      "chain": "polygon",
+      "chainId": 137,
+      "name": "AlgebraIntegralAggregator",
+      "description": "Aggregator hook that routes Uniswap v4 swaps to external Algebra Integral DEX pools; v4 pools hold no LP liquidity. Executes the full swap inside beforeSwap via BeforeSwapDelta, blocks all liquidity additions, and supports Uniswap v4 protocol fees collected to a token jar.",
+      "deployer": "0x093761B97f7782420077Dd881EC7Ac518D0c6814",
+      "verifiedSource": true,
+      "auditUrl": ""
+    },
+    "flags": {
+      "beforeInitialize": true,
+      "afterInitialize": false,
+      "beforeAddLiquidity": true,
+      "afterAddLiquidity": false,
+      "beforeRemoveLiquidity": false,
+      "afterRemoveLiquidity": false,
+      "beforeSwap": true,
+      "afterSwap": false,
+      "beforeDonate": false,
+      "afterDonate": false,
+      "beforeSwapReturnsDelta": true,
+      "afterSwapReturnsDelta": false,
       "afterAddLiquidityReturnsDelta": false,
       "afterRemoveLiquidityReturnsDelta": false
     },
@@ -117599,6 +117984,41 @@
   },
   {
     "hook": {
+      "address": "0x1e9a5ed566669fde4d7d5fd48a2f077b41cea8cc",
+      "chain": "robinhood",
+      "chainId": 4663,
+      "name": "BurnRise",
+      "description": "A meme-token launchpad hook that takes a 1.3% fee on the pair-asset side (split to creator, platform, and contest) and burns 0.5% of the token side on every swap, using beforeSwapReturnsDelta and afterSwapReturnsDelta. Only the launchpad can create pools or add liquidity; swaps must fill completely or revert. The hook has no owner and is not upgradeable.",
+      "deployer": "",
+      "verifiedSource": true,
+      "auditUrl": ""
+    },
+    "flags": {
+      "beforeInitialize": true,
+      "afterInitialize": false,
+      "beforeAddLiquidity": true,
+      "afterAddLiquidity": false,
+      "beforeRemoveLiquidity": false,
+      "afterRemoveLiquidity": false,
+      "beforeSwap": true,
+      "afterSwap": true,
+      "beforeDonate": false,
+      "afterDonate": false,
+      "beforeSwapReturnsDelta": true,
+      "afterSwapReturnsDelta": true,
+      "afterAddLiquidityReturnsDelta": false,
+      "afterRemoveLiquidityReturnsDelta": false
+    },
+    "properties": {
+      "dynamicFee": false,
+      "upgradeable": false,
+      "requiresCustomSwapData": false,
+      "vanillaSwap": false,
+      "swapAccess": "none"
+    }
+  },
+  {
+    "hook": {
       "address": "0x1ed3afa8c99b4ab597c48a9f56cad6457d255000",
       "chain": "robinhood",
       "chainId": 4663,
@@ -120189,6 +120609,41 @@
   },
   {
     "hook": {
+      "address": "0x2b90d9d9be5279ca20ccf89ed537be26a805a0cc",
+      "chain": "robinhood",
+      "chainId": 4663,
+      "name": "HookPot",
+      "description": "Fee hook for ETH/token pools that takes a tax in ETH on top of each swap (capped at 10% by an immutable; the owner can only lower it) and pays it into a pot. The swap itself runs through the v4 pool. Swaps are blocked until the owner opens trading, which is one-way and cannot be closed again.",
+      "deployer": "",
+      "verifiedSource": true,
+      "auditUrl": ""
+    },
+    "flags": {
+      "beforeInitialize": true,
+      "afterInitialize": false,
+      "beforeAddLiquidity": false,
+      "afterAddLiquidity": false,
+      "beforeRemoveLiquidity": false,
+      "afterRemoveLiquidity": false,
+      "beforeSwap": true,
+      "afterSwap": true,
+      "beforeDonate": false,
+      "afterDonate": false,
+      "beforeSwapReturnsDelta": true,
+      "afterSwapReturnsDelta": true,
+      "afterAddLiquidityReturnsDelta": false,
+      "afterRemoveLiquidityReturnsDelta": false
+    },
+    "properties": {
+      "dynamicFee": false,
+      "upgradeable": false,
+      "requiresCustomSwapData": false,
+      "vanillaSwap": false,
+      "swapAccess": "governance"
+    }
+  },
+  {
+    "hook": {
       "address": "0x2baa91b984d93626adaab071b0491d47a7b868cc",
       "chain": "robinhood",
       "chainId": 4663,
@@ -122530,6 +122985,41 @@
       "requiresCustomSwapData": false,
       "vanillaSwap": true,
       "swapAccess": "other"
+    }
+  },
+  {
+    "hook": {
+      "address": "0x39d37b42c2575cbc65a88440a5020aa18fefa8cc",
+      "chain": "robinhood",
+      "chainId": 4663,
+      "name": "FlowState C1 Hook",
+      "description": "Buy-only custom-curve hook that fills swap orders from the FlowState marketplace (off-chain listings and pool deposits), priced via an external settlement contract plus a size-adjusted spread. Sell direction reverts. Each fill pays a protocol fee to a TokenJar; hookData is not read. LP additions are blocked except for a single dust beacon position per pool, seeded on first fill.",
+      "deployer": "",
+      "verifiedSource": true,
+      "auditUrl": ""
+    },
+    "flags": {
+      "beforeInitialize": true,
+      "afterInitialize": false,
+      "beforeAddLiquidity": true,
+      "afterAddLiquidity": false,
+      "beforeRemoveLiquidity": false,
+      "afterRemoveLiquidity": false,
+      "beforeSwap": true,
+      "afterSwap": true,
+      "beforeDonate": false,
+      "afterDonate": false,
+      "beforeSwapReturnsDelta": true,
+      "afterSwapReturnsDelta": true,
+      "afterAddLiquidityReturnsDelta": false,
+      "afterRemoveLiquidityReturnsDelta": false
+    },
+    "properties": {
+      "dynamicFee": false,
+      "upgradeable": false,
+      "requiresCustomSwapData": false,
+      "vanillaSwap": false,
+      "swapAccess": "governance"
     }
   },
   {
@@ -152066,6 +152556,41 @@
     },
     "properties": {
       "dynamicFee": false,
+      "upgradeable": false,
+      "requiresCustomSwapData": false,
+      "vanillaSwap": false,
+      "swapAccess": "none"
+    }
+  },
+  {
+    "hook": {
+      "address": "0xe34a996473f190cca403500ff76e935bc4b548c4",
+      "chain": "robinhood",
+      "chainId": 4663,
+      "name": "AdaptivePoolPolicyHookV1",
+      "description": "Applies asymmetric directional LP fee overrides (configurable per swap direction) on Uniswap v4 dynamic-fee pools, enforces configurable minimum and maximum sqrtPrice bounds in afterSwap (reverting out-of-bounds swaps), and optionally charges an additional hook fee on each swap. Liquidity provision is gated to an owner-managed allowlist when public access is disabled.",
+      "deployer": "",
+      "verifiedSource": true,
+      "auditUrl": ""
+    },
+    "flags": {
+      "beforeInitialize": false,
+      "afterInitialize": false,
+      "beforeAddLiquidity": true,
+      "afterAddLiquidity": false,
+      "beforeRemoveLiquidity": false,
+      "afterRemoveLiquidity": false,
+      "beforeSwap": true,
+      "afterSwap": true,
+      "beforeDonate": false,
+      "afterDonate": false,
+      "beforeSwapReturnsDelta": false,
+      "afterSwapReturnsDelta": true,
+      "afterAddLiquidityReturnsDelta": false,
+      "afterRemoveLiquidityReturnsDelta": false
+    },
+    "properties": {
+      "dynamicFee": true,
       "upgradeable": false,
       "requiresCustomSwapData": false,
       "vanillaSwap": false,
