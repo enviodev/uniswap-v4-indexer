@@ -107,10 +107,11 @@ type Token {
   derivedETH: BigDecimal!
 }
 
-# Pools a token can be priced through, written on pool Initialize and read by
-# findNativePerToken. Kept off Token and out of ClickHouse on purpose:
-# ClickHouse stores every entity change forever, Token is rewritten on every
-# swap, and this array (~1,600 ids for WETH/USDC) was ~80% of that database.
+# Pools a token can be priced through, read by findNativePerToken. Holds only
+# pools with real liquidity right now (see src/utils/whitelistPools.ts): listing
+# every pool let spam grow one array to 74k ids. Tokens with a direct price
+# (native, wrapped native, stablecoins) have no row. Kept off Token on purpose:
+# Token is rewritten on every swap.
 type TokenWhitelistPools {
   id: ID! # same id as the Token
   pools: [String!]!

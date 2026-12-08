@@ -9,6 +9,7 @@ import {
 import { convertTokenToDecimal, sanitizeBD } from "../utils";
 import { createInitialTick } from "../utils/tick";
 import { getChainConfig } from "../utils/chains";
+import { syncWhitelistPools } from "../utils/whitelistPools";
 
 indexer.onEvent({ contract: "PoolManager", event: "ModifyLiquidity" }, async ({ event, context }) => {
   // Get chain config for pools to skip
@@ -57,6 +58,14 @@ indexer.onEvent({ contract: "PoolManager", event: "ModifyLiquidity" }, async ({ 
   if (!existingToken0 || !existingToken1 || !bundle) return;
 
   if (context.isPreload) {
+    // Only loads the lists; the real call is at the end of the handler.
+    await syncWhitelistPools(
+      context,
+      chainConfig,
+      existingPool,
+      existingToken0.derivedETH,
+      existingToken1.derivedETH
+    );
     return;
   }
 
@@ -221,4 +230,11 @@ indexer.onEvent({ contract: "PoolManager", event: "ModifyLiquidity" }, async ({ 
   context.Pool.set(pool);
   context.Token.set(token0);
   context.Token.set(token1);
+  await syncWhitelistPools(
+    context,
+    chainConfig,
+    pool,
+    token0.derivedETH,
+    token1.derivedETH
+  );
 });
