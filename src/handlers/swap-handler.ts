@@ -23,6 +23,7 @@ import {
   getTrackedAmountUSD,
   sqrtPriceX96ToTokenPrices,
 } from "../utils/pricing";
+import { syncWhitelistPools } from "../utils/whitelistPools";
 
 indexer.onEvent({ contract: "PoolManager", event: "Swap" }, async ({ event, context }) => {
   const chainConfig = getChainConfig(event.chainId);
@@ -157,7 +158,7 @@ indexer.onEvent({ contract: "PoolManager", event: "Swap" }, async ({ event, cont
   );
   const poolTvlUSD = sanitizeBD(times(poolTvlETH, ethPrice));
   const swapFee = BigInt(event.params.fee);
-  context.Pool.set({
+  const updatedPool = {
     ...pool,
     feeTier: swapFee,
     txCount: pool.txCount + 1n,
@@ -179,7 +180,16 @@ indexer.onEvent({ contract: "PoolManager", event: "Swap" }, async ({ event, cont
     collectedFeesUSD: pool.collectedFeesUSD.plus(feesUSD),
     totalValueLockedETH: poolTvlETH,
     totalValueLockedUSD: poolTvlUSD,
-  });
+  };
+  context.Pool.set(updatedPool);
+  // The lists are already in memory: findNativePerToken loaded them above.
+  await syncWhitelistPools(
+    context,
+    chainConfig,
+    updatedPool,
+    token0DerivedETH,
+    token1DerivedETH
+  );
 
   // Tokens
   const token0Tvl = existingToken0.totalValueLocked.plus(amount0);

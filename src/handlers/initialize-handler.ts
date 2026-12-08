@@ -2,26 +2,13 @@
  * Initialize event handlers for Uniswap v4 pools
  */
 
-import { indexer, BigDecimal, type EvmOnEventContext } from "envio";
+import { indexer, BigDecimal } from "envio";
 import { hookMetadata } from "../utils/hooklist";
 import { getChainConfig } from "../utils/chains";
 import { sqrtPriceX96ToTokenPrices } from "../utils/pricing";
 import { getTokenMetadata } from "../utils/tokenMetadata";
 import { findNativePerToken } from "../utils/pricing";
 import { sanitizeBD } from "../utils";
-
-/** Appends a pool to a token's pricing whitelist (TokenWhitelistPools). */
-async function addWhitelistPool(
-  context: EvmOnEventContext,
-  tokenId: string,
-  poolId: string
-): Promise<void> {
-  const existing = await context.TokenWhitelistPools.get(tokenId);
-  context.TokenWhitelistPools.set({
-    id: tokenId,
-    pools: [...(existing?.pools ?? []), poolId],
-  });
-}
 
 indexer.onEvent({ contract: "PoolManager", event: "Initialize" }, async ({ event, context }) => {
   // Get chain config for whitelist tokens and pools to skip
@@ -167,20 +154,10 @@ indexer.onEvent({ contract: "PoolManager", event: "Initialize" }, async ({ event
 
   const poolId = `${event.chainId}_${event.params.id}`;
 
-  // Update whitelist pools first
-  if (
-    chainConfig.whitelistTokens.includes(event.params.currency0.toLowerCase())
-  ) {
-    await addWhitelistPool(context, token1Id, poolId);
-  }
+  // A new pool is empty, so it isn't a pricing route yet. syncWhitelistPools
+  // lists it once it holds liquidity.
 
-  if (
-    chainConfig.whitelistTokens.includes(event.params.currency1.toLowerCase())
-  ) {
-    await addWhitelistPool(context, token0Id, poolId);
-  }
-
-  // Now update derivedETH values
+  // Update derivedETH values
   token0 = {
     ...token0,
     derivedETH: sanitizeBD(
