@@ -13,7 +13,7 @@ metadata:
 
 ## Setup
 
-The Envio Indexer uses Vitest with `createTestIndexer()` from `envio`. The simplest way to start is auto-exit mode — no block ranges needed. The indexer automatically finds the first block with events and processes it.
+The Envio Indexer uses Vitest with `createTestIndexer()` from `envio`. The simplest way to start is auto-exit mode: no block ranges needed. The indexer automatically finds the first block with events and processes it.
 
 ```ts
 import { describe, it } from "vitest";
@@ -36,7 +36,7 @@ describe("Indexer Testing", () => {
 });
 ```
 
-Run `pnpm test` — Vitest auto-fills the snapshots on first run. Review and commit.
+Run `pnpm test`. Vitest auto-fills the snapshots on first run. Review and commit.
 
 ## Process API
 
@@ -85,6 +85,19 @@ await indexer.process({
 });
 ```
 
+Each item becomes the log (Fuel receipt, SVM instruction) a chain would hold
+for it, and runs the handlers a fetched one would:
+
+- `srcAddress` defaults to the contract's first configured address. A handler
+  runs only if that address is indexed for the contract at the item's block,
+  or the handler is a wildcard.
+- `where` filters apply: params, SVM accounts, start blocks.
+- Params are written as the handler reads them. An indexed `string`, `bytes`,
+  array or tuple param is its keccak256 hash, as on chain.
+- An address may be a placeholder such as `"0xalice"`.
+- A param (SVM arg) left out takes its type's zero value.
+- An item no handler runs on fails the run.
+
 ## Entity State API
 
 Preset state before processing and read entities after.
@@ -114,10 +127,29 @@ and test in the file and persists between them. Reset it yourself (e.g. in a
 
 `result.changes` is an array of per-block change objects. Each entry has `block`, `chainId`, `eventsProcessed`, plus entity names as keys with `sets` arrays of created/updated entities. Dynamic contract registrations appear under `addresses.sets`.
 
+The `context.effect(...)` calls a handler made appear under `effectCalls`, by effect name, in call order: `input` is what the handler passed, `output` what it received, as the same objects, so a handler that mutates one changes the entry. A call that failed has no `output`. The same input twice is two entries, though the effect's function ran once. Calls made inside another effect's function are not listed. A block that made no call has no `effectCalls`. A delivery (`mode: "durableDeliveryAfterCommit"`) is listed as `{ input }` and not sent.
+
+```ts
+t.expect(result.changes).toEqual([
+  {
+    block: 42,
+    chainId: 1,
+    eventsProcessed: 1,
+    Pool: { sets: [{ id: poolId, token0Decimals: 18, token1Decimals: 6 }] },
+    effectCalls: {
+      fetchTokenDetails: [
+        { input: token0, output: { decimal: 18 } },
+        { input: token1, output: { decimal: 6 } },
+      ],
+    },
+  },
+]);
+```
+
 ## Assertions
 
 ```ts
-// Snapshot (recommended — captures full output, auto-filled on first run)
+// Snapshot (recommended: captures full output, auto-filled on first run)
 t.expect(result.changes).toMatchInlineSnapshot(`...`);
 
 // Entity assertions
@@ -135,7 +167,7 @@ t.expect(indexer.chains[1].MyContract.addresses).toContain("0x1234...");
 
 1. **Write a failing test** with expected entity output
 2. **Implement the handler** until the test passes
-3. **Capture the snapshot** — run `pnpm test` to fill `toMatchInlineSnapshot`
+3. **Capture the snapshot**: run `pnpm test` to fill `toMatchInlineSnapshot`
 4. **Review and commit** the snapshot for regression testing
 
 ## Running Tests
