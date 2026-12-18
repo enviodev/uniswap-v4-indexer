@@ -45,7 +45,7 @@ type GlobalCounter @crossChain {   # one row shared by every chain
 }
 ```
 
-`@crossChain` is only valid when `disable_default_cross_chain: true` — without
+`@crossChain` is only valid when `disable_default_cross_chain: true`. Without
 the flag entities are already cross-chain and codegen rejects the directive.
 
 Per-chain entities reserve the `chainId` column name (`chain_id` under
@@ -53,8 +53,8 @@ Per-chain entities reserve the `chainId` column name (`chain_id` under
 
 Outside a handler there is no chain in context, so the test indexer's
 chain-agnostic operations take one: `indexer.Counter.set({ id, count, chainId })`,
-and `indexer.Counter.get(id)` throws if the id exists on more than one chain —
-narrow it with `indexer.Counter.getWhere({ chainId: { _eq: 1 } })`.
+and `indexer.Counter.get(id)` throws if the id exists on more than one chain.
+Narrow it with `indexer.Counter.getWhere({ chainId: { _eq: 1 } })`.
 
 ## Entity ID Namespacing
 
@@ -66,7 +66,7 @@ const id = `${event.chainId}-${event.params.tokenId}`;
 context.Token.set({ id, ...tokenData });
 ```
 
-Never hardcode `chainId = 1` — always use `event.chainId`.
+Never hardcode `chainId = 1`. Always use `event.chainId`.
 
 Chain-specific singleton IDs (e.g., Bundle): `${event.chainId}-1`
 
@@ -96,19 +96,21 @@ Global contract definitions + chain-specific addresses:
 contracts:
   - name: ERC20
     events:
-      - event: Transfer(indexed address from, indexed address to, uint256 value)
+      - event: Transfer(address indexed from, address indexed to, uint256 value)
 
 chains:
   - id: 1
+    start_block: 0
     contracts:
       - name: ERC20
         address:
-          - 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
+          - "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
   - id: 137
+    start_block: 0
     contracts:
       - name: ERC20
         address:
-          - 0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174
+          - "0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174"
 ```
 
 > If something is unclear, use the `envio-docs` skill to search and read the latest documentation.

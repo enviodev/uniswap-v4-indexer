@@ -18,10 +18,11 @@ Index all events matching an event signature across all contract addresses on a 
 contracts:
   - name: ERC20
     events:
-      - event: Transfer(indexed address from, indexed address to, uint256 value)
+      - event: Transfer(address indexed from, address indexed to, uint256 value)
 
 chains:
   - id: 1
+    start_block: 0
     contracts:
       - name: ERC20
         # No address = wildcard (indexes ALL matching events on the chain)
@@ -33,7 +34,12 @@ Pass `wildcard: true` in the options object to `indexer.onEvent`. Use `event.src
 
 ```ts
 indexer.onEvent(
-  { contract: "ERC20", event: "Transfer", wildcard: true },
+  {
+    contract: "ERC20",
+    event: "Transfer",
+    wildcard: true,
+    fields: { transaction: ["hash"] },
+  },
   async ({ event, context }) => {
     const tokenAddress = event.srcAddress; // The actual contract address
     const id = `${event.transaction.hash}-${event.logIndex}`;
@@ -51,7 +57,7 @@ indexer.onEvent(
 
 ## Combining with Event Filters (`where`)
 
-Wildcard indexing produces high event volume. Use `where` to reduce it — see the `indexer-filters` skill for object, array, function, and `addresses` forms.
+Wildcard indexing produces high event volume. Use `where` to reduce it. See the `indexer-filters` skill for object, array, function, and `addresses` forms.
 
 ```ts
 indexer.onEvent(
