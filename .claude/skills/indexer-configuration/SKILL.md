@@ -3,7 +3,8 @@ name: indexer-configuration
 description: >-
   Use when writing or editing config.yaml. Chain/contract structure, addresses,
   start_block, event selection, field_selection, custom event names, env vars,
-  address_format, schema/output paths, YAML validation, and deprecated options.
+  address_format, bytes_type, strict_hex_type, schema/output paths, YAML validation, and
+  deprecated options.
 metadata:
   managed-by: envio
 ---
@@ -17,11 +18,13 @@ name: my-indexer
 description: Optional description
 schema: schema.graphql         # custom path (default: schema.graphql)
 address_format: checksum       # checksum (default) | lowercase
+bytes_type: hex                # hex (default) | uint8array, see bytes_type
+strict_hex_type: true          # false (default) | true, see strict_hex_type
 
 contracts:
   - name: MyContract
     abi_file_path: ./abis/MyContract.json
-    handler: ./src/EventHandlers.ts  # optional — auto-discovered from src/handlers/
+    handler: ./src/EventHandlers.ts  # optional, auto-discovered from src/handlers/
     events:
       - event: Transfer(address indexed from, address indexed to, uint256 value)
 
@@ -33,7 +36,7 @@ chains:
         address: "0x1234..."
 ```
 
-Uses `chains` (not `networks`) and `max_reorg_depth` (not `confirmed_block_threshold`).
+Uses `chains` (not `networks`) and `max_reorg_depth` (not `confirmed_block_threshold`). Fuel has no `max_reorg_depth`: a Fuel chain never reorgs.
 
 ## Contract Addresses
 
@@ -48,11 +51,11 @@ Uses `chains` (not `networks`) and `max_reorg_depth` (not `confirmed_block_thres
     - "0xaaa..."
     - "0xbbb..."
 
-# No address — wildcard indexing (all contracts matching ABI)
+# No address: wildcard indexing (all contracts matching ABI)
 - name: Token
-  # address omitted — indexes all matching events chain-wide
+  # address omitted: indexes all matching events chain-wide
 
-# Factory-registered — see indexer-factory skill
+# Factory-registered: see indexer-factory skill
 ```
 
 For proxied contracts, use the **proxy address** (where events emit), not the implementation.
@@ -85,52 +88,65 @@ events:
 
 ## field_selection
 
-Request additional transaction/block fields globally or per event:
+Selects transaction/block fields for every handler of an event, at the root
+level (sibling to `contracts` and `chains`), or under an event entry. Prefer the
+handler's `fields` option, which lists them next to the code that reads them:
 
 ```yaml
-# Global (root level — applies to all events)
 field_selection:
-  transaction_fields:
-    - hash
-    - from
-    - to
-  block_fields:
-    - number
-    - timestamp
-
-contracts:
-  - name: MyContract
-    events:
-      # Per-event (overrides global for this event)
-      - event: Transfer(address indexed from, address indexed to, uint256 value)
-        field_selection:
-          transaction_fields:
-            - hash
-            - from
-            - to
-            - gasPrice
+  transaction_fields: [hash, from]
+  block_fields: [timestamp]
 ```
 
-Global `field_selection` is at the root level (sibling to `contracts` and `chains`). Per-event `field_selection` is directly under the event entry. See `indexer-transactions` skill for full field lists.
+See the `indexer-transactions` skill for `fields` and the full field lists.
+
+## bytes_type
+
+How the `Bytes` scalar in schema.graphql reaches handlers and storage:
+
+- `hex` (default): `0x`-prefixed hex strings, stored as text.
+- `uint8array`: `Uint8Array` values in handlers, stored as raw bytes (`BYTEA` in
+  Postgres, `String` in ClickHouse). Halves the storage of addresses and hashes.
+
+```yaml
+bytes_type: uint8array
+```
+
+Available on EVM and Fuel. SVM always uses `Uint8Array` and has no option.
+Changing it changes the column types, so resync from scratch.
+
+## strict_hex_type
+
+Makes the `Hex` type from `envio` mean `` `0x${string}` `` instead of `string`,
+so a plain `string` is rejected where a hex value is expected. `Hex` types bytes
+params (including `where` filters and test `simulate` params), block and
+transaction hashes, and `Bytes` fields. `StrictHex` is always `` `0x${string}` ``.
+
+```yaml
+strict_hex_type: true
+```
+
+Off by default; `envio init` turns it on for new projects. Available on EVM and
+Fuel. Types only, so no resync is needed.
 
 ## Environment Variables
 
 ```yaml
 rpc:
-  - url: ${ENVIO_RPC_URL}                    # required — errors if missing
+  - url: ${ENVIO_RPC_URL}                    # required, errors if missing
   - url: ${ENVIO_RPC_URL:-http://localhost:8545}  # with default value
   - url: ${ENVIO_RPC_URL:-${ENVIO_FALLBACK_RPC_URL}}  # nested: fall back to another var
 ```
 
-Works in any string value in config. Set via `.env` file or shell environment. The default after `:-` (or `-`) may itself be a `${...}` expression and is only resolved when the default is actually used.
+Works in any string value in config. Set via the project's `.env` file (the directory `-d` names, else the current one) or the shell environment, which wins; handlers read the same values from `process.env`. The default after `:-` (or `-`) may itself be a `${...}` expression and is only resolved when the default is actually used.
 
-**IMPORTANT:** All environment variables MUST use the `ENVIO_` prefix (e.g., `ENVIO_RPC_URL`, not `RPC_URL`). The hosted service requires the `ENVIO_` prefix — variables without it will not be available at runtime.
+**IMPORTANT:** All environment variables MUST use the `ENVIO_` prefix (e.g., `ENVIO_RPC_URL`, not `RPC_URL`). The hosted service requires the `ENVIO_` prefix. Variables without it will not be available at runtime.
 
 ## Runtime Environment Variables
 
 Set on the indexer process (not interpolated into config.yaml):
 
-- `ENVIO_TUI` — `true` forces the terminal UI on, `false` forces it off. Unset (default) auto-disables under agents, CI, and non-TTY stdout, so plain `pnpm dev` produces line-buffered output suitable for log capture without manual intervention.
+- `ENVIO_TUI`: `true` forces the terminal UI on, `false` forces it off. Unset (default) auto-disables under agents, CI, and non-TTY stdout, so plain `pnpm dev` produces line-buffered output suitable for log capture without manual intervention.
 
 ## YAML Validation
 
@@ -142,10 +158,10 @@ Add at top of file for IDE schema validation:
 
 ## Deprecated Options (Do NOT Use)
 
-- `loaders` / `preload_handlers` — replaced by async handler API
-- `preRegisterDynamicContracts` — replaced by `contractRegistrations` in factory pattern
-- `event_decoder` — removed
-- `rpc_config` — replaced by `rpc:` under chains
-- `unordered_multichain_mode` — removed
+- `loaders` / `preload_handlers`: replaced by async handler API
+- `preRegisterDynamicContracts`: replaced by `contractRegistrations` in factory pattern
+- `event_decoder`: removed
+- `rpc_config`: replaced by `rpc:` under chains
+- `unordered_multichain_mode`: removed
 
 > If something is unclear, use the `envio-docs` skill to search and read the latest documentation.

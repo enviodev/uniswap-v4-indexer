@@ -142,8 +142,18 @@ export const getTokenMetadata = createEffect(
       chainId: t.item(1, S.number as S.Schema<EvmChainId>),
     })),
     output: TokenMetadata,
+    mode: "readWithSpeculativeInput",
+    // Per chain, as before: `disable_default_cross_chain: true` made the old
+    // default false, and keeping it keeps the per-chain caches in .envio/cache.
+    crossChain: false,
     rateLimit: false,
     cache: true,
+    timeout: { seconds: 10 },
+    // A throw is retried until it succeeds, and indexing waits for it.
+    retry: {
+      backoff: { initial: { milliseconds: 250 }, factor: 2, max: { seconds: 10 } },
+      giveUpAfter: "neverSoUnhandledErrorsBlockIndexing",
+    },
   },
   async ({ context, input: { address, chainId } }) => {
     // Handle native token
@@ -174,12 +184,9 @@ export const getTokenMetadata = createEffect(
       // Use the multicall implementation for efficiency
       return await fetchTokenMetadataMulticall(address, chainId, context);
     } catch (e) {
-      context.log.error(
-        `Error fetching metadata for ${address} on chain ${chainId}:`,
-        e as Error
+      context.log.warn(
+        `Error fetching metadata for ${address} on chain ${chainId}, retrying: ${e}`
       );
-      // Don't persist failed lookups so a future sync can retry.
-      context.cache = false;
       throw e;
     }
   }
