@@ -163,8 +163,7 @@ export async function findNativePerTokenWithBundle(
   if (!bundle) return ZERO_BD;
 
   if (stablecoinAddresses.includes(tokenAddress)) {
-    // Nothing to preload; the preload result is thrown away.
-    return context.isPreload ? ZERO_BD : inverseNativePrice(bundle.ethPriceUSD);
+    return inverseNativePrice(bundle.ethPriceUSD);
   }
 
   // Pool ids already carry the chainId (see TokenWhitelistPools in schema).
@@ -193,11 +192,6 @@ export async function findNativePerTokenWithBundle(
   const tokens = await Promise.all(
     tokenFetches.map((f) => context.Token.get(f.tokenId))
   );
-
-  // The preload pass only needs the loads above; its result is thrown away.
-  if (context.isPreload) {
-    return ZERO_BD;
-  }
 
   let largestLiquidityETH = ZERO_BD;
   let priceSoFar = ZERO_BD;

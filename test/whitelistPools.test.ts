@@ -16,11 +16,10 @@ const WBTC = "10_0x68f180fcce6836688e9084f035309e29bf0a2095";
 const NATIVE = "10_0x0000000000000000000000000000000000000000";
 const USDC_IN_ETH = bd("0.0005"); // ETH at $2,000, so the bar is 200 USDC
 
-function setup(isPreload = false) {
+function setup() {
   const rows = new Map<string, { id: string; pools: string[] }>();
   let writes = 0;
   const context = {
-    isPreload,
     TokenWhitelistPools: {
       get: async (id: string) => rows.get(id),
       set: (row: { id: string; pools: string[] }) => {
@@ -85,11 +84,5 @@ describe("syncWhitelistPools", () => {
     await sync("eth-usdc", [NATIVE, 100, bd(1)], [USDC, 200000, USDC_IN_ETH]);
     await sync("eth-wbtc", [NATIVE, 100, bd(1)], [WBTC, 3, bd(30)]);
     expect([...rows.keys()]).toEqual([WBTC]);
-  });
-
-  it("writes nothing during preload", async () => {
-    const { sync, writes } = setup(true);
-    await sync("p", [USDC, 5000, USDC_IN_ETH], [DRV, 1, bd(0)]);
-    expect(writes()).toBe(0);
   });
 });

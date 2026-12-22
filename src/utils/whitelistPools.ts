@@ -44,7 +44,6 @@ async function syncRoute(
   if (!isPricingRoute(chainConfig, tokenId, otherId)) return;
 
   const pools = (await context.TokenWhitelistPools.get(tokenId))?.pools ?? [];
-  if (context.isPreload) return;
 
   const isListed = pools.includes(poolId);
   const shouldList = otherLocked

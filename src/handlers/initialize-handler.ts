@@ -184,10 +184,6 @@ indexer.onEvent({ contract: "PoolManager", event: "Initialize" }, async ({ event
     ),
   };
 
-  if (context.isPreload) {
-    return;
-  }
-
   // Calculate initial prices
   const prices = sqrtPriceX96ToTokenPrices(
     event.params.sqrtPriceX96,

@@ -57,18 +57,6 @@ indexer.onEvent({ contract: "PoolManager", event: "ModifyLiquidity" }, async ({ 
     ]);
   if (!existingToken0 || !existingToken1 || !bundle) return;
 
-  if (context.isPreload) {
-    // Only loads the lists; the real call is at the end of the handler.
-    await syncWhitelistPools(
-      context,
-      chainConfig,
-      existingPool,
-      existingToken0.derivedETH,
-      existingToken1.derivedETH
-    );
-    return;
-  }
-
   // --- Tick updates ---
   const lowerTickIdx = Number(event.params.tickLower);
   const upperTickIdx = Number(event.params.tickUpper);

@@ -90,10 +90,6 @@ indexer.onEvent({ contract: "PoolManager", event: "Swap" }, async ({ event, cont
     ),
   ]);
 
-  if (context.isPreload) {
-    return;
-  }
-
   const token0DerivedETH = sanitizeBD(token0DerivedETHRaw);
   const token1DerivedETH = sanitizeBD(token1DerivedETHRaw);
   const ethPrice = bundle.ethPriceUSD;
